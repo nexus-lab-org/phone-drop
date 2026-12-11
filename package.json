@@ -1,5 +1,5 @@
 {
-  "name": "phonedrop",
+  "name": "@nexuslab/phonedrop",
   "version": "0.1.0",
   "description": "Upload files from your phone to a coding agent on your laptop, over Tailscale",
   "type": "module",

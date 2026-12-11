@@ -25,10 +25,17 @@ It only reads the state file the server writes and the folder the files land in.
 
 ## Install
 
-phonedrop is not published to npm yet, so run it from source:
+Run directly with `npx`:
 
 ```sh
-git clone https://github.com/MaxAsif/phone-drop.git
+npx @nexuslab/phonedrop install-skill
+npx @nexuslab/phonedrop
+```
+
+Or run from source:
+
+```sh
+git clone https://github.com/nexus-lab-org/phone-drop.git
 cd phone-drop
 npm install
 npm run build

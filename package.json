@@ -4,7 +4,7 @@
   "description": "Upload files from your phone to a coding agent on your laptop, over Tailscale",
   "type": "module",
   "license": "MIT",
-  "bin": { "phonedrop": "dist/cli.js" },
+  "bin": { "phonedrop": "dist/src/cli.js" },
   "files": ["dist", "skill"],
   "engines": { "node": ">=20" },
   "scripts": {

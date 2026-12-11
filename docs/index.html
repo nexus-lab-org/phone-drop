@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>phonedrop — send files from your phone to your coding agent</title>
+<meta name="description" content="Send screenshots, PDFs and any other file from your phone to the coding agent running on your laptop, over Tailscale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #131822;
+    --surface-2: #1a2130;
+    --border: #232a3a;
+    --text: #dfe4ee;
+    --text-dim: #7c8698;
+    --amber: #f5a623;
+    --blue: #5b9dff;
+    --violet: #b389f9;
+    --green: #4ade80;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 1.25rem; }
+
+  header {
+    padding: 5rem 0 3.5rem;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--amber) 8%, transparent), transparent 45%),
+      var(--bg);
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+  h1 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 6vw, 3rem);
+    letter-spacing: -0.01em;
+    margin: 0 0 0.9rem;
+  }
+  header p.tagline {
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    max-width: 54ch;
+    margin: 0 0 2.25rem;
+  }
+
+  .terminal {
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    max-width: 480px;
+    margin-bottom: 2rem;
+  }
+  .terminal .prompt { color: var(--green); }
+  .terminal .cmd { color: var(--text); }
+
+  .cta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .btn:hover { text-decoration: none; border-color: var(--amber); color: var(--amber); }
+  .btn.primary { background: var(--amber); border-color: var(--amber); color: #1a1206; font-weight: 600; }
+  .btn.primary:hover { background: color-mix(in srgb, var(--amber) 85%, white); color: #1a1206; }
+
+  section { padding: 3.5rem 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  h2 {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--amber);
+    display: inline-block;
+  }
+  section p { color: var(--text); max-width: 68ch; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .feature h3 {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    margin: 0 0 0.5rem;
+    color: var(--amber);
+  }
+  .feature p { color: var(--text-dim); font-size: 0.9rem; margin: 0; }
+
+  ol.steps {
+    padding-left: 1.25rem;
+    max-width: 68ch;
+  }
+  ol.steps li { margin-bottom: 0.55rem; }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  code {
+    font-family: var(--mono);
+    background: var(--surface-2);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    font-size: 0.88em;
+  }
+  pre code { background: none; padding: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.25rem;
+    font-size: 0.88rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    background: var(--surface);
+  }
+  td code { font-size: 0.85em; }
+
+  footer {
+    padding: 2.5rem 0 4rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  footer a { color: var(--text-dim); }
+  footer a:hover { color: var(--amber); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow"><span class="dot"></span> nexus-lab-org</p>
+      <h1>phonedrop</h1>
+      <p class="tagline">Send screenshots, PDFs, and any other file from your phone to the coding agent running on your laptop — served over Tailscale with a bundled Claude Code skill.</p>
+      <div class="terminal"><span class="prompt">$</span> <span class="cmd">npx @nexuslab/phonedrop</span></div>
+      <div class="cta">
+        <a class="btn primary" href="#quick-start">Get started</a>
+        <a class="btn" href="https://github.com/nexus-lab-org/phone-drop">View on GitHub</a>
+        <a class="btn" href="https://www.npmjs.com/package/@nexuslab/phonedrop">View on npm</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p>If you SSH into your laptop from a phone and work inside a terminal multiplexer, there is normally no way to attach a file. phonedrop fixes that with a tiny upload page served over Tailscale and an agent skill that reads what you sent.</p>
+      <ol class="steps">
+        <li>Run the <code>phonedrop</code> server on your laptop in its own terminal pane.</li>
+        <li>Tell your coding agent you want to send a file from your phone (or invoke <code>/phone-upload</code>).</li>
+        <li>The agent creates a session folder (<code>~/inbox/&lt;code&gt;/</code>) and prints a short link.</li>
+        <li>Open the link on your phone, choose files, check the previews, and tap <strong>Upload</strong>.</li>
+        <li>Reply <code>uploaded</code> — the agent reads the folder and confirms what arrived.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <div class="features">
+        <div class="feature">
+          <h3>Tailscale-only binding</h3>
+          <p>Binds directly to your Tailscale IPv4 interface, never <code>0.0.0.0</code>, so traffic stays inside your encrypted tailnet.</p>
+        </div>
+        <div class="feature">
+          <h3>Token-gated links</h3>
+          <p>Every request requires a 12-character random token checked with constant-time comparison, reused across restarts so bookmarks keep working.</p>
+        </div>
+        <div class="feature">
+          <h3>Bundled agent skill</h3>
+          <p>Run <code>install-skill</code> once to drop <code>phone-upload</code> into <code>~/.claude/skills/</code>. The agent never starts or stops the server.</p>
+        </div>
+        <div class="feature">
+          <h3>Safe uploads</h3>
+          <p>Filenames are sanitised, path traversal is rejected, existing files are never overwritten, and oversized uploads leave nothing behind.</p>
+        </div>
+        <div class="feature">
+          <h3>Auto-pruning</h3>
+          <p>Session folders older than <code>--expire-days</code> (default 7 days) are automatically cleaned up on startup and every hour.</p>
+        </div>
+        <div class="feature">
+          <h3>Zero-install CLI</h3>
+          <p>Ships on npm as <code>@nexuslab/phonedrop</code> with a single runtime dependency (<code>busboy</code>) and Node 20+.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quick-start">
+    <div class="wrap">
+      <h2>Quick start</h2>
+      <p>Install the Claude Code skill once:</p>
+      <pre><code>npx @nexuslab/phonedrop install-skill</code></pre>
+      <p>Start the server in a dedicated terminal pane:</p>
+      <pre><code>npx @nexuslab/phonedrop</code></pre>
+      <p>In your agent session, say <em>"I want to send a screenshot from my phone"</em> or run <code>/phone-upload</code>. The agent replies with a link like:</p>
+      <pre><code>http://100.72.137.98:8787/fox42/f7MAntrO-Vvs</code></pre>
+    </div>
+  </section>
+
+  <section id="cli">
+    <div class="wrap">
+      <h2>CLI options</h2>
+      <table>
+        <thead>
+          <tr><th>Flag</th><th>Default</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>-p, --port &lt;n&gt;</code></td><td><code>8787</code> (or <code>PORT</code>)</td><td>Port to listen on</td></tr>
+          <tr><td><code>-d, --dir &lt;path&gt;</code></td><td><code>~/inbox</code></td><td>Inbox directory for session folders</td></tr>
+          <tr><td><code>--host &lt;addr&gt;</code></td><td>Tailscale IPv4</td><td>Bind address (required if Tailscale is not running)</td></tr>
+          <tr><td><code>--public-host &lt;h&gt;</code></td><td>Tailscale IPv4</td><td>Host shown in links (e.g. your MagicDNS name)</td></tr>
+          <tr><td><code>--max-mb &lt;n&gt;</code></td><td><code>100</code></td><td>Maximum size per uploaded file in MB</td></tr>
+          <tr><td><code>--expire-days &lt;n&gt;</code></td><td><code>7</code></td><td>Delete session folders older than this many days</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="license">
+    <div class="wrap">
+      <h2>License</h2>
+      <p>MIT — see the <a href="https://github.com/nexus-lab-org/phone-drop">repository</a> for details.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; width:100%;">
+      <span>phonedrop · nexus-lab-org</span>
+      <span>
+        <a href="https://nexuslab.in/">nexuslab.in</a> ·
+        <a href="https://github.com/nexus-lab-org/phone-drop">GitHub</a> ·
+        <a href="https://www.npmjs.com/package/@nexuslab/phonedrop">npm</a> ·
+        <a href="https://github.com/nexus-lab-org/phone-drop/issues">Report issues</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
